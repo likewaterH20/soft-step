@@ -40,6 +40,7 @@ export function mkUpgrades(A) {
 
   function onKill(z, how) {
     const g = G(), p = g.p, s = S();
+    if (g.stealth) return;                        // quiet knife kills in the opening are free: the meter starts at the first fight
     let x = z.boss ? 0.4 : z.role ? 0.11 : ({ 1: 0.045, 2: 0.08, 3: 0.14 })[z.tier] || 0.05;
     if (how === "melee" || how === "stomp") x *= 1.7;
     else if (how === "crit") x *= 1.4;
@@ -208,7 +209,6 @@ export function mkUpgrades(A) {
       const sh = z.shield; sh.hit = 0.12; sh.crack = Math.min(1, sh.crack + 0.04);
       A.burstFx(b.x, b.y, "#d8e4f0", 3);
       if (Math.random() < 0.5) A.SFX.clink();
-      z.kv = (z.kv || 0) + sgn * 40;
       return 0;
     }
     if (z.boss) return bossHit(z, b, sgn);
@@ -219,7 +219,7 @@ export function mkUpgrades(A) {
     if (z.role === "riot" && z.shield && (how === "melee" || how === "stomp")) {
       const sh = z.shield;
       if (how === "stomp" || dir === -z.face || !dir) {
-        sh.hp--; sh.crack = Math.min(1, sh.crack + 0.35); sh.hit = 0.2; z.stagger = Math.max(z.stagger, 0.45); z.kv = (dir || -z.face) * 260;
+        sh.hp--; sh.crack = Math.min(1, sh.crack + 0.35); sh.hit = 0.2; z.stagger = Math.max(z.stagger, 0.3); z.kv = (dir || -z.face) * 60;
         A.SFX.crack();
         if (sh.hp <= 0) dropShield(z, dir || -z.face);
         return false;
@@ -312,7 +312,7 @@ export function mkUpgrades(A) {
   // always open, so dodge the charge (roll through it) and hit it from behind. Body hits do a third.
   const WP = [
     { id: "heart", fx: 0.2, fy: 0.38, back: false },
-    { id: "gut", fx: 0.15, fy: 0.56, back: false },
+    { id: "gut", fx: 0.15, fy: 0.5, back: false },
     { id: "spine", fx: -0.24, fy: 0.34, back: true },
   ];
   function wps(z) {
@@ -326,7 +326,7 @@ export function mkUpgrades(A) {
   }
   function wpOpen(z, w) { return w.back || z.state === "wind" || z.state === "charge" || z.state === "stun"; }      // its front opens when it comes for you
   function bossHit(z, b, sgn) {
-    const ws = wps(z), r = z.h * 0.075;
+    const ws = wps(z), r = z.h * 0.1;
     for (const w of ws) {
       if (w.dead) continue;
       if (w.back ? sgn !== z.face : sgn !== -z.face) continue;     // you must be on its side to reach it
@@ -341,7 +341,7 @@ export function mkUpgrades(A) {
       if (w.hp <= 0) breakWp(z, w, P, sgn);
       return 3;
     }
-    return 0.33;
+    return 0.5;
   }
   function breakWp(z, w, P, sgn) {
     const g = G();
