@@ -954,7 +954,7 @@ function hrReady(name){ let R=HR.rigs[name]; if(R)return R.ready; const d=RD[nam
   for(const pt in d){ const o=Object.assign({},d[pt]), im=IMG["r_"+name+"_"+pt]; if(pt==="torso"&&pr.hipPy)o.py=pr.hipPy;
     const nlen=Math.hypot((o.tx-o.px)*o.w,(o.ty-o.py)*o.h), sy=pt==="head"?pr.head/o.h:pr[pt]/nlen, sx=sy*((pr.wm&&pr.wm[pt])||1), vx=(o.tx-o.px)*o.w*sx, vy=(o.ty-o.py)*o.h*sy;
     o.dw=o.w*sx; o.dh=o.h*sy; o.len=Math.hypot(vx,vy); o.a0=Math.atan2(vx,vy); R[pt]=o; R.img[pt]=im;
-    if(pt==="ua"||pt==="fa"||pt==="th"||pt==="sh"||pt==="tail"){ const c=mkCv(im.width,im.height), x=c.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="source-atop"; x.fillStyle="rgba(0,0,0,.36)"; x.fillRect(0,0,c.width,c.height); R.far[pt]=c; } }
+    if(pt==="ua"||pt==="fa"||pt==="th"||pt==="sh"||pt==="tail"){ const c=mkCv(im.width,im.height), x=c.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="source-atop"; x.fillStyle=(pt==="th"||pt==="sh")?"rgba(0,0,0,.12)":"rgba(0,0,0,.36)"; x.fillRect(0,0,c.width,c.height); if(pt==="th"||pt==="sh"){ x.fillStyle="rgba(150,170,195,.10)"; x.fillRect(0,0,c.width,c.height); } R.far[pt]=c; } }      /* the far leg was 36% darker and vanished into the dark trousers, coat and street */
   HR.rigs[name]=R; return true; }
 // L = length in units; grip / fore / muz = points on the image (fractions); hold = grip position when aiming (along the aim, below it); low = carried pose [forward, down, barrel angle]
 const GUNS={ pistol:{dual:true,L:13.5,grip:[.20,.68],fore:null,muz:[.99,.17],hold:[33.5,1.5],low:[24,7,10]}, smg:{dual:true,L:21,grip:[.60,.56],fore:[.84,.40],muz:[1,.28],hold:[31,2.5],low:[22,9,14]},
